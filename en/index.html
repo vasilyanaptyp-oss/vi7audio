@@ -11,7 +11,7 @@
 <link rel="preload" as="font" type="font/woff2" href="../fonts/is-570.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="../fonts/is-400.woff2" crossorigin>
 <link rel="stylesheet" href="../vi7.css">
-<noscript><style>.dial,#tone,.tray,.bass,.home__do,.home__say p,.more,.rule,#sendroom,.end form{display:none}.still,.room__still{display:block}</style></noscript>
+<noscript><style>.dial,#tone,.home__do,.home__say p,.end form{display:none}.still{display:block}</style></noscript>
 <script>document.documentElement.className='js'</script>
 </head>
 <body>
@@ -59,25 +59,6 @@ function mark(k,r0,r1,h){var n=NUM.m,M=n.M,a=(-168+156*k)*Math.PI/180,c=Math.cos
   </div>
 </section>
 
-<section class="room" id="tuba">
-  <div class="room__say">
-    <h2>Your room</h2>
-    <p>Bass is not spread evenly in a room. Sand settles where the bass disappears. Where the floor stays bare, bass builds up. Drag the loudspeaker, change the size of the room.</p>
-  </div>
-  <div class="room__set" id="set">
-    <img class="room__still" src="../img/room.webp" width="1000" height="1010" loading="lazy" alt="A model of a room: the bank of sand in the middle shows where the bass disappears">
-    <div class="tray" id="tray"><canvas class="tray__p" aria-hidden="true"></canvas><div class="sift"><canvas></canvas></div><button class="spk" id="spk" type="button" aria-label="Loudspeaker, arrow keys move it"></button></div>
-  </div>
-  <div class="room__do">
-    <p class="bass" aria-live="polite">In your room bass builds up at <strong><b id="bass">33</b> Hz</strong> <span id="where"></span></p>
-    <div class="more" id="more" role="group" aria-label="The strongest frequencies of the room"></div>
-    <label class="rule"><span>Length</span><output id="rlo">5.2 m</output><span class="rule__t" aria-hidden="true"><i style="left:0.00%"></i><i style="left:7.69%" class=o><b>3</b></i><i style="left:15.38%"></i><i style="left:23.08%" class=o></i><i style="left:30.77%"></i><i style="left:38.46%" class=o><b>5</b></i><i style="left:46.15%"></i><i style="left:53.85%" class=o></i><i style="left:61.54%"></i><i style="left:69.23%" class=o><b>7</b></i><i style="left:76.92%"></i><i style="left:84.62%" class=o></i><i style="left:92.31%"></i><i style="left:100.00%" class=o><b>9</b></i></span><input type="range" id="rl" min="2.5" max="9" step="0.1" value="5.2"></label>
-    <label class="rule"><span>Width</span><output id="rwo">4.0 m</output><span class="rule__t" aria-hidden="true"><i style="left:0.00%"></i><i style="left:7.69%" class=o><b>3</b></i><i style="left:15.38%"></i><i style="left:23.08%" class=o></i><i style="left:30.77%"></i><i style="left:38.46%" class=o><b>5</b></i><i style="left:46.15%"></i><i style="left:53.85%" class=o></i><i style="left:61.54%"></i><i style="left:69.23%" class=o><b>7</b></i><i style="left:76.92%"></i><i style="left:84.62%" class=o></i><i style="left:92.31%"></i><i style="left:100.00%" class=o><b>9</b></i></span><input type="range" id="rw" min="2.5" max="9" step="0.1" value="4"></label>
-    <a class="btn btn--main" id="sendroom" href="#kiri">Send us this room</a>
-    <p class="fine">A simplified calculation for low frequencies: an empty rectangular room, no furniture.</p>
-  </div>
-</section>
-
 <!-- Systems. One long photograph of a table (img/line.webp). When the client sends pictures of the real equipment:
      put each one as its own file instead of the crop below (img/line-1.webp source, line-2.webp amplifier, line-3.webp loudspeakers), nothing else has to change. -->
 <section class="line" id="line" aria-labelledby="line-h">
@@ -94,10 +75,11 @@ function mark(k,r0,r1,h){var n=NUM.m,M=n.M,a=(-168+156*k)*Math.PI/180,c=Math.cos
 <section class="end" id="kiri">
   <picture class="end__p"><source media="(max-aspect-ratio:1/1)" srcset="../img/end-m.webp" width="1080" height="1620"><img src="../img/end-d.webp" width="2400" height="1350" loading="lazy" decoding="async" alt="A listening room in the evening: a turntable, a loudspeaker and a warm lamp"></picture>
   <div class="end__c">
-    <h2>Let us talk about your room</h2>
+    <h2>Let us talk about sound</h2>
     <form novalidate>
-      <div class="msg"><p>My room is <a href="#tuba" id="my-room">5.2 × 4.0 m</a>, the loudspeaker <a href="#tuba" id="my-x">0.6 m</a> from the left and <a href="#tuba" id="my-y">0.6 m</a> from the back wall. Bass builds up at <b id="my-hz">33 Hz</b>.</p><p id="my-music" hidden></p></div>
-      <fieldset><legend>What do you listen to?</legend><label><input type="checkbox" value="jazz"><span>Jazz</span></label><label><input type="checkbox" value="classical"><span>Classical</span></label><label><input type="checkbox" value="rock"><span>Rock</span></label><label><input type="checkbox" value="blues"><span>Blues</span></label><label><input type="checkbox" value="electronic"><span>Electronic</span></label></fieldset>
+      <div class="msg" aria-live="polite"><p>Hello! I am writing from the Vi7 Audio page.</p><p id="my-want" hidden></p><p id="my-music" hidden></p></div>
+      <fieldset data-to="want"><legend>What are you looking for?</legend><label><input type="checkbox" value="a turntable"><span>Turntable</span></label><label><input type="checkbox" value="an amplifier"><span>Amplifier</span></label><label><input type="checkbox" value="loudspeakers"><span>Loudspeakers</span></label><label><input type="checkbox" value="a complete system" data-all><span>Complete system</span></label></fieldset>
+      <fieldset data-to="music"><legend>What do you listen to?</legend><label><input type="checkbox" value="jazz"><span>Jazz</span></label><label><input type="checkbox" value="classical"><span>Classical</span></label><label><input type="checkbox" value="rock"><span>Rock</span></label><label><input type="checkbox" value="blues"><span>Blues</span></label><label><input type="checkbox" value="electronic"><span>Electronic</span></label></fieldset>
       <div class="act"><button class="btn send" type="submit" value="wa"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="#12a150" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>Send by WhatsApp</button><button class="btn" id="bymail" type="submit" value="mail" hidden>Send by e-mail</button></div>
       <p class="fine">The message opens in WhatsApp. You can change it before you send it.</p>
     </form>
