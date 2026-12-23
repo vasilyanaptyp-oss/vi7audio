@@ -1,95 +1,95 @@
-/* one tone drives everything: the number on the floor, the sand on the plate, the dial and, only after a press, the sound */
+/* one tone drives everything: the number on the floor, the sand on the plate, the dial and, only after a press, the music */
 (function () {
 'use strict';
-var CAM = {"d":{"m":[4.72222,0.0,0.0,4.06111,0.0,3.14804,7.79167,-5.30774,0.0,1.002,0.0,15.6645,0.0,1.0,0.0,15.833],"z":0.37,"f":2.3611,"b":[0.475,0.445,0.785,0.7],"g":0.0024,"pile":0.016},"m":{"m":[8.33333,0.0,0.0,0.0,0.0,2.21546,4.16667,-1.66667,0.0,1.002,0.0,12.36276,0.0,1.0,0.0,12.53786],"z":0.37,"f":4.1667,"b":[0.155,0.4,0.845,0.61],"g":0.003,"pile":0.016}}, F0 = 118,F1=3350,FS=1795, $ = function (s) { return document.querySelector(s); }, scene = $('#scene'), live = $('#live'), cv = live.firstElementChild, dial = $('#hz'), tone = $('#tone');
+var CAM = {"d":{"m":[4.72222,0.0,0.0,4.06111,0.0,3.14868,7.79325,-5.30882,0.0,1.002,0.0,15.6645,0.0,1.0,0.0,15.833],"z":0.37,"f":2.3611,"b":[0.475,0.445,0.785,0.7],"g":0.0024,"pile":0.016},"m":{"m":[8.33333,0.0,0.0,0.0,0.0,2.21546,4.16667,-1.66667,0.0,1.002,0.0,12.36276,0.0,1.0,0.0,12.53786],"z":0.37,"f":4.1667,"b":[0.155,0.4,0.845,0.61],"g":0.003,"pile":0.016}}, F0 = 122,F1=1080,FS=587, $ = function (s) { return document.querySelector(s); }, scene = $('#scene'), live = $('#live'), spot = live.querySelector('.spot i'), cone = live.querySelector('.cone'), dial = $('#hz'), tone = $('#tone');
 var tall = matchMedia('(max-aspect-ratio:1/1)'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches, LN = Math.log(F1 / F0);
 var hz = FS, want = FS, shown = FS, touched = false, cam = CAM[tall.matches ? 'm' : 'd'];
 var toF = function (k) { return F0 * Math.exp(LN * k / 1000); }, toK = function (f) { return Math.log(f / F0) / LN * 1000; }, clamp = function (f) { return f < F0 ? F0 : f > F1 ? F1 : f; };
 
 /* ---------------------------------------------------------------- the sand, drawn over the photographed plate */
-var gl = cv.getContext('webgl2', { alpha: true, antialias: false, depth: true, powerPreference: 'high-performance' }), S = null, P = {}, n = 0, k = 0, ready = false;
-var HEAD = '#version 300 es\nprecision highp float;precision highp int;uniform mat4 m;uniform float zt,g,px,pile;uniform highp sampler2D den;const vec3 L=vec3(-.775,.125,.62);' +
-  'float hh(vec2 q){float l=textureLod(den,q*.5+.5,0.).r*255./28.;return pile*(1.-exp(-max(0.,l-.5)*g*.9/pile));}';
-var GRV = HEAD + 'in vec3 p;in vec4 r;out vec3 c;out float s;uniform float pass;' +
-  'void main(){float h=hh(p.xy),up=p.z>0.?1.:0.,z=mix(pow(r.w,.6)*h,h*.5*r.w+p.z,up);vec3 w=vec3(p.xy,zt+g*.7+z);float d=g*(.6+.8*r.x)*2.1;' +
-  'if(pass<.5){float t=z+g*.8;w=vec3(p.xy-L.xy/L.z*t,zt+.0006);gl_Position=m*vec4(w,1.);gl_PointSize=max(1.,d*1.25*px/gl_Position.w);c=vec3(up>0.?.30:.62);s=0.;return;}' +
-  'float e=.0125;vec2 gr=vec2(hh(p.xy+vec2(e,0.))-hh(p.xy-vec2(e,0.)),hh(p.xy+vec2(0.,e))-hh(p.xy-vec2(0.,e)))/(2.*e);vec3 nn=normalize(vec3(-gr*1.25,1.));float li=max(0.,dot(nn,L));' +
-  'float hid=mix(1.,.42+.58*smoothstep(.0,.9,r.w),smoothstep(0.,.006,h)*(1.-up));vec3 a=r.y<.42?vec3(.90,.865,.80):r.y<.68?vec3(.86,.815,.74):r.y<.86?vec3(.95,.93,.89):r.y<.96?vec3(.79,.725,.64):vec3(.62,.56,.50);' +
-  'c=a*(.50+1.02*li)*hid*(.86+.28*r.z);gl_Position=m*vec4(w,1.);s=d*px/gl_Position.w;gl_PointSize=max(1.,s);}';
-var GRF = '#version 300 es\nprecision highp float;in vec3 c;in float s;uniform float pass;out vec4 o;void main(){vec2 q=gl_PointCoord*2.-1.;float d=dot(q,q);if(pass<.5){o=vec4(0.,0.,0.,c.r*(1.-smoothstep(.2,1.,d)));return;}if(d>1.&&s>1.6)discard;float t=s>2.2?.80+.34*dot(q,vec2(-.72,-.62)):1.;o=vec4(c*t,1.);}';
-function prog(v, f) { var p = gl.createProgram(); [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].forEach(function (a) { var s = gl.createShader(a[0]); gl.shaderSource(s, a[1]); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(s); gl.attachShader(p, s); }); gl.bindAttribLocation(p, 0, 'p'); gl.bindAttribLocation(p, 1, 'r'); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw gl.getProgramInfoLog(p); return p; }
+var level = 0, S = null, G = null, n = 0, ready = false, seenHero = true;
 function matrix() {                                               /* the camera of the render, cut to the canvas */
   var a = cam.m, b = cam.b, sx = b[2] - b[0], sy = b[3] - b[1], cx = b[0] + b[2] - 1, cy = 1 - b[1] - b[3], o = new Float32Array(16), i; for (i = 0; i < 4; i++) { o[i * 4] = (a[i] - cx * a[12 + i]) / sx; o[i * 4 + 1] = (a[4 + i] - cy * a[12 + i]) / sy; o[i * 4 + 2] = a[8 + i]; o[i * 4 + 3] = a[12 + i]; } return o;
 }
 function start() {
-  if (!gl) { document.querySelector('.dial').hidden = true; return; } var mob = Math.min(innerWidth, innerHeight) < 700, cores = navigator.hardwareConcurrency || 4; n = mob ? cores > 4 ? 40000 : 30000 : cores > 4 ? 80000 : 50000;
-  try { P.pr = prog(GRV, GRF); } catch (e) { if (window.console) console.error(e); gl = null; document.querySelector('.dial').hidden = true; return; }
-  S = new Sand(n, 7); S.settle(hz); var r = new Uint8Array(n * 4), i; for (i = 0; i < n * 4; i++) r[i] = S.rand() * 256;
-  P.p = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, P.p); gl.bufferData(gl.ARRAY_BUFFER, S.p, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
-  P.r = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, P.r); gl.bufferData(gl.ARRAY_BUFFER, r, gl.STATIC_DRAW); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.UNSIGNED_BYTE, true, 0, 0);
-  P.t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, P.t); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, Sand.D, Sand.D, 0, gl.RED, gl.UNSIGNED_BYTE, S.den); [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(function (f) { gl.texParameteri(gl.TEXTURE_2D, f, gl.LINEAR); }); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  gl.useProgram(P.pr); ['m', 'zt', 'g', 'px', 'pile', 'pass'].forEach(function (u) { P[u] = gl.getUniformLocation(P.pr, u); }); ready = true; size();
-  var im = new Image(); im.onload = function () { live.classList.add('is-on'); }; im.src = getComputedStyle(live).backgroundImage.slice(5, -2);
+  var mob = Math.min(innerWidth, innerHeight) < 700, cores = navigator.hardwareConcurrency || 4; n = mob ? cores > 4 ? 40000 : 30000 : cores > 4 ? 80000 : 50000;
+  try { S = new Sand(n, 7); if (calm || touched) S.settle(hz); else { S.tune(hz); S.aim(); S.spread(); } G = new Stage(live.querySelector('canvas'), S, function () { ready = false; live.classList.remove('is-on'); hz = want = FS; window.num(FS); }, start); } catch (e) { S = G = null; plain(); return; }
+  ready = true; size(); var im = new Image(); im.onload = function () { live.classList.add('is-on'); }; im.src = getComputedStyle(live).backgroundImage.slice(5, -2);
 }
+/* no way to draw the sand: the photographed figure stays, the dial goes */
+function plain() { document.querySelector('.dial').hidden = true; document.documentElement.classList.add('plain'); }
 function size() {
-  cam = CAM[tall.matches ? 'm' : 'd']; if (!ready) return; var b = live.getBoundingClientRect(), d = Math.min(3, Math.max(2, window.devicePixelRatio || 1)); if (b.width * d > 2000) d = 2000 / b.width; cv.width = Math.round(b.width * d); cv.height = Math.round(b.height * d); gl.viewport(0, 0, cv.width, cv.height);
-  gl.uniformMatrix4fv(P.m, false, matrix()); gl.uniform1f(P.zt, cam.z); var g = cam.g * Math.sqrt((cam === CAM.m ? 60000 : 80000) / n); gl.uniform1f(P.g, g); gl.uniform1f(P.pile, cam.pile); gl.uniform1f(P.px, cam.f * scene.clientWidth * d); S.grain(g); S.pile(); den(); draw();
-}
-function den() { gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, Sand.D, Sand.D, gl.RED, gl.UNSIGNED_BYTE, S.den); }
-function draw() {
-  gl.bindBuffer(gl.ARRAY_BUFFER, P.p); gl.bufferSubData(gl.ARRAY_BUFFER, 0, S.p); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-  gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendEquation(gl.MAX); gl.uniform1f(P.pass, 0); gl.drawArrays(gl.POINTS, 0, n);
-  gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.uniform1f(P.pass, 1); gl.drawArrays(gl.POINTS, 0, n);
+  cam = CAM[tall.matches ? 'm' : 'd']; if (!ready) return; var b = live.getBoundingClientRect(), d = Math.min(3 - level * .75, Math.max(2 - level * .25, window.devicePixelRatio || 1)); if (b.width * d > 2200) d = 2200 / b.width;
+  G.size({ m: matrix(), z: cam.z, g: cam.g * Math.sqrt((cam === CAM.m ? 60000 : 80000) / n), pile: cam.pile, px: cam.f * scene.clientWidth * d, w: Math.round(b.width * d), h: Math.round(b.height * d) });
 }
 
 /* ---------------------------------------------------------------- one clock for everything that moves; it stops when the sand lies still */
-var run = false, last = 0, hot = 0, half = 0, tour = null, moved = 0;
+var run = false, last = 0, half = 0, tour = null, moved = -1e9, slow = 0, seen = 0, push = 0;
 function kick() { if (!run) { run = true; last = performance.now(); requestAnimationFrame(tick); } }
 function tick(t) {
-  var dt = Math.min(.04, Math.max(.001, (t - last) / 1000)); last = t;
-  if (tour) { var q = Math.min(1, (t - tour.t) / tour.d); q = q < .5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2; if (t >= tour.t) want = tour.a * Math.pow(tour.b / tour.a, q); if (q === 1) tour = tour.next ? tour.next(t) : null; }
+  var gap = t - last, dt = Math.min(.04, Math.max(.001, gap / 1000)), up = 0; last = t;
+  if (gap < 200 && ready && scrollY < 8 && ++seen > 20) { slow += ((gap > 30 ? 1 : 0) - slow) * .03; if (slow > .82 && level < 2) { level++; slow = 0; seen = 0; size(); } }          /* a tired phone gets a smaller canvas, not a stutter */
+  if (tour) { var q = Math.min(1, Math.max(0, (t - tour.t) / tour.d)), w = q < .5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2; want = tour.a * Math.pow(tour.b / tour.a, w); light(-.52 + 1.04 * w, .12, Math.sin(Math.PI * Math.min(1, q * 1.02))); if (q === 1) { tour = null; light(0, 0, 0); } }
+  if (song) play();
+  if (next && t - pluckAt >= 90) pluck(next);
+  if (ring && t > ring && !hold && !song) hush(false);
   var g = Math.log(want / hz); if (Math.abs(g) > .0004) hz *= Math.exp(g * (1 - Math.exp(-dt * 18))); else hz = want;
   if (shown !== hz) { shown = hz; paint(); moved = t; }
-  if (ready) {
+  if (push > .004) { push *= Math.exp(-dt / .11); cone.style.opacity = push.toFixed(3); } else if (push) { push = 0; cone.style.opacity = 0; }
+  if (ready && seenHero) {
     if (S.f !== hz) { S.tune(hz); S.aim(half); S.late = 2; } else if (S.late) { S.aim(half); S.late--; } half ^= 1;
-    var play = snd && snd.on, up; S.drive += ((!calm && (t - moved < 1500 || play) ? 1 : 0) - S.drive) * Math.min(1, dt * 9); if (S.drive < .02 && t - moved > 1500 && !play) S.drive = 0;
-    up = S.step(dt); if (half) { S.pile(); den(); } draw(); if (up || S.drive || S.late || tour || play && !calm) { requestAnimationFrame(tick); return; } S.pile(); den(); draw();
-  } else if (tour || hz !== want) { requestAnimationFrame(tick); return; }
+    S.drive += ((!calm && (t - moved < 1500 || song || ring) ? 1 : 0) - S.drive) * Math.min(1, dt * 9); if (S.drive < .02 && t - moved > 1500 && !song && !ring) S.drive = 0;
+    up = S.step(dt); if (half) { S.pile(); G.den(); } G.draw(); if (up || S.drive || S.late || tour || song || ring || push || next) { requestAnimationFrame(tick); return; } S.pile(); G.den(); G.draw();
+  } else if (tour || song || ring || next || hz !== want) { requestAnimationFrame(tick); return; }
   run = false;
 }
-function paint() { var f = Math.round(hz); window.num(f); if (document.activeElement !== dial || tour || hold) dial.value = toK(hz); dial.setAttribute('aria-valuetext', f + ' Hz'); if (snd) snd.tune(hz); }
-function go(f) { if (!gl) return; tour = null; touched = true; want = clamp(f); if (calm) { hz = want; if (ready) { S.settle(hz); den(); } } kick(); }
+function paint() { var f = Math.round(hz); window.num(f); if (document.activeElement !== dial || tour || hold || song) dial.value = toK(hz); dial.setAttribute('aria-valuetext', f + ' Hz'); }
+function go(f) { if (!S) return; S.pace = 1; tour = null; touched = true; f = clamp(f); if (armed) { pluck(near(f)); return; } want = f; if (calm) { hz = want; if (ready) { S.settle(hz); G.den(); } } kick(); }
+/* a note is struck: the number, the figure, the big driver of the loudspeaker */
+function strike(f, v) { if (S) S.pace = 1; want = hz = f; moved = performance.now(); if (ready) { if (calm) { S.settle(hz); G.den(); } else { S.tune(hz); S.aim(); S.late = 0; S.hit(v); } } if (!calm && coneOk) push = Math.max(push, Math.min(1, v * (f < 300 ? 1.05 : f < 600 ? .62 : .38))); kick(); }
 
-/* ---------------------------------------------------------------- hand: anywhere on the picture, the dial, the keys */
-var hold = null;
-scene.addEventListener('pointerdown', function (e) { if (e.button || hold) return; hold = { id: e.pointerId, x: e.clientX, f: want, w: Math.max(320, Math.min(900, innerWidth)) }; scene.classList.add('is-held'); if (scene.setPointerCapture) scene.setPointerCapture(e.pointerId); });
-scene.addEventListener('pointermove', function (e) { if (!hold || e.pointerId !== hold.id) return; go(hold.f * Math.exp(LN * (e.clientX - hold.x) / hold.w)); });
-['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (x) { scene.addEventListener(x, function (e) { if (hold && e.pointerId === hold.id) { hold = null; scene.classList.remove('is-held'); } }); });
+/* ---------------------------------------------------------------- hand: anywhere on the picture, the dial, the keys. A patch of light follows it over the plate */
+var hold = null, box = null;
+function light(x, y, a) { spot.style.transform = 'translate(' + (x * 50).toFixed(2) + '%,' + (y * 50).toFixed(2) + '%)'; spot.style.opacity = a.toFixed(3); }
+function under(e, a) { if (!box) box = spot.parentNode.getBoundingClientRect(); var x = (e.clientX - box.left) / box.width * 2 - 1, y = (e.clientY - box.top) / box.height * 2 - 1, r = Math.sqrt(x * x + y * y); if (r > 1.25 && !hold) { light(0, 0, 0); return; } if (r > .8) { x *= .8 / r; y *= .8 / r; } light(x, y, a); }
+scene.addEventListener('pointerdown', function (e) { if (e.button || hold) return; box = null; hold = { id: e.pointerId, x: e.clientX, f: want, w: Math.max(320, Math.min(900, innerWidth)) }; scene.classList.add('is-held'); if (scene.setPointerCapture) scene.setPointerCapture(e.pointerId); if (tour) { tour = null; touched = true; want = hz; hold.f = hz; } under(e, 1); if (ready && !calm && !armed) { moved = performance.now(); S.hit(.35); kick(); } });
+scene.addEventListener('pointermove', function (e) { if (!hold) { if (e.pointerType === 'mouse' && !tour) under(e, .6); return; } if (e.pointerId !== hold.id) return; under(e, 1); go(hold.f * Math.exp(LN * (e.clientX - hold.x) / hold.w)); });
+scene.addEventListener('pointerleave', function () { if (!hold && !tour) light(0, 0, 0); });
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (x) { scene.addEventListener(x, function (e) { if (hold && e.pointerId === hold.id) { hold = null; scene.classList.remove('is-held'); light(0, 0, 0); if (ring) ring = performance.now() + 3200; kick(); } }); });
 scene.addEventListener('dragstart', function (e) { e.preventDefault(); });
 dial.addEventListener('input', function () { go(toF(+dial.value)); });
+dial.addEventListener('keydown', function (e) { var s = /^Arrow(Right|Up)$/.test(e.key) ? 1 : /^Arrow(Left|Down)$/.test(e.key) ? -1 : 0; if (!s || !armed) return; e.preventDefault(); var L = Music.SCALE, i = L.indexOf(near(want)); pluck(L[Math.max(0, Math.min(L.length - 1, i + s))]); });
 
-/* ---------------------------------------------------------------- sound: a plain sine, only after a press, quiet, softly in and out */
-var snd = null;
-function Sound() {
-  var A = window.AudioContext || window.webkitAudioContext, c = this.c = new A(), o = this.o = c.createOscillator(), v = this.v = c.createGain(), me = this; o.type = 'sine'; o.frequency.value = hz; v.gain.value = 0; o.connect(v); v.connect(c.destination); o.start(); this.on = false;
-  this.level = function (f) { return .085 * Math.min(1, Math.pow(500 / f, .62)); };                                                    /* the ear is keenest at 2-4 kHz: there the tone is made softer */
-  this.tune = function (f) { var t = c.currentTime; o.frequency.setTargetAtTime(f, t, .02); if (me.on) v.gain.setTargetAtTime(me.level(f), t, .06); };
+/* ---------------------------------------------------------------- music: only after a press. First the phrase; a hand on the plate takes over and plays by itself */
+var ac = null, mus = null, song = null, armed = false, ring = 0, next = 0, pluckAt = 0, note = 0, coneOk = false, AC = window.AudioContext || window.webkitAudioContext;
+function near(f) { return Music.SCALE.reduce(function (a, b) { return Math.abs(Math.log(b / f)) < Math.abs(Math.log(a / f)) ? b : a; }); }
+function label(on) { tone.classList.toggle('is-on', on); tone.lastElementChild.textContent = on ? tone.dataset.off : tone.dataset.on; }
+function press() {
+  if (song || ring) { hush(true); return; }
+  try { ac = ac || new AC(); } catch (e) { return; } ac.resume(); if (mus) mus.stop(); mus = new Music(ac); var t = ac.currentTime + .15; mus.song(t); song = { t: t, i: 0 }; armed = touched = true; tour = null; light(0, 0, 0); note = 0; want = hz; label(true); kick();
+  if (!calm && !coneOk) { var im = new Image(); im.onload = function () { coneOk = true; }; cone.classList.add('is-in'); im.src = getComputedStyle(cone).backgroundImage.slice(5, -2); }
 }
-function listen(on) {
-  if (on) { try { snd = snd || new Sound(); } catch (e) { return; } snd.c.resume(); snd.on = true; snd.tune(hz); var t = snd.c.currentTime; snd.v.gain.cancelScheduledValues(t); snd.v.gain.setValueAtTime(snd.v.gain.value, t); snd.v.gain.setTargetAtTime(snd.level(hz), t, .22); }
-  else if (snd && snd.on) { snd.on = false; var s = snd, q = s.c.currentTime; s.v.gain.cancelScheduledValues(q); s.v.gain.setValueAtTime(s.v.gain.value, q); s.v.gain.setTargetAtTime(0, q, .05); setTimeout(function () { if (!s.on) s.c.suspend(); }, 500); }
-  tone.classList.toggle('is-on', !!on); tone.lastElementChild.textContent = on ? tone.dataset.off : tone.dataset.on; touched = true; moved = performance.now(); kick();
+function play() { var L = Music.SONG, t = ac.currentTime - Math.min(.3, ac.outputLatency || 0) - song.t; while (song && song.i < L.length && t >= L[song.i].t) { strike(L[song.i].f, L[song.i].v); song.i++; } if (t > Music.LAST + 1.8) hush(false); }
+function pluck(f) {
+  var t = performance.now(); if (f === note && !song) return; if (song) { mus.stop(); mus = null; song = null; } if (t - pluckAt < 90) { next = f; kick(); return; } next = 0; pluckAt = t; note = f; if (!mus) mus = new Music(ac); if (ac.state !== 'running') ac.resume();
+  mus.note(f, ac.currentTime + .008, .5); ring = t + 3200; label(true); strike(f, .62);
 }
-if (!(window.AudioContext || window.webkitAudioContext)) tone.style.display = 'none';
-tone.addEventListener('click', function () { listen(!(snd && snd.on)); });
-document.addEventListener('visibilitychange', function () { if (document.hidden) listenOff(); else if (ready) draw(); }); addEventListener('pagehide', listenOff);
-function listenOff() { if (snd && snd.on) listen(false); }
+/* off: with a soft edge, never a click. all = the visitor asked for silence, the plate stops playing under the hand too */
+function hush(all) { if (mus) mus.stop(); mus = null; song = null; ring = next = note = 0; if (all) armed = false; label(false); setTimeout(function () { if (!mus && ac) ac.suspend(); }, 900); }
+if (!AC) tone.style.display = 'none';
+tone.addEventListener('click', press);
+function away() { if (song || ring || armed) hush(true); }
+document.addEventListener('visibilitychange', function () { if (document.hidden) away(); else if (ready) G.draw(); }); addEventListener('pagehide', away);
 
 /* ---------------------------------------------------------------- start */
-function first() { start(); if (calm || !ready) return; setTimeout(function () { if (!touched) window.num(FS + 1); setTimeout(function () { window.num(Math.round(hz)); }, 60); }, 80);   /* the first redraw of the number is the costly one: it is done before anything moves */ setTimeout(function () { if (touched || document.hidden) return; tour = { t: performance.now(), d: 2600, a: hz, b: 2860 }; kick(); }, 1100); }
+if (window.IntersectionObserver) new IntersectionObserver(function (e) { seenHero = e[0].isIntersecting; if (seenHero) kick(); }, { rootMargin: '-60px' }).observe(scene);
+/* the poured layer gathers into the first figure, then a patch of light runs over the plate the way a finger would, and the figure follows it */
+function first() {
+  start(); if (calm || !ready) return; if (document.hidden) { touched = true; S.settle(hz); G.den(); G.draw(); return; }
+  S.pace = .34; setTimeout(function () { moved = performance.now() + 900; S.hit(.16); kick(); }, 420); setTimeout(function () { S.pace = 1; }, 2300);
+  setTimeout(function () { if (touched || hold || document.hidden || !seenHero) return; tour = { t: performance.now(), d: 1900, a: hz, b: 910 }; kick(); }, 2700);
+}
 if (document.readyState === 'complete') first(); else addEventListener('load', first);
-var rs = 0; addEventListener('resize', function () { cancelAnimationFrame(rs); rs = requestAnimationFrame(function () { window.num(Math.round(hz)); size(); }); });
-cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); ready = false; live.classList.remove('is-on'); hz = want = FS; window.num(FS); });
-cv.addEventListener('webglcontextrestored', function () { live.classList.remove('is-on'); start(); });
-window.vi7 = { get hz() { return hz; }, get sand() { return S; }, go: go, get tour() { return tour; }, get run() { return run; }, get snd() { return snd; } };
+var rs = 0; addEventListener('resize', function () { cancelAnimationFrame(rs); rs = requestAnimationFrame(function () { box = null; window.num(Math.round(hz)); size(); }); });
+window.vi7 = { get hz() { return hz; }, get sand() { return S; }, go: go, get tour() { return tour; }, get run() { return run; }, get music() { return { ac: ac, on: !!(song || ring), armed: armed, song: song }; }, get level() { return level; }, get push() { return push; } };
 })();
