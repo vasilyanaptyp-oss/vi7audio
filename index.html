@@ -59,6 +59,22 @@ function mark(k,r0,r1,h){var n=NUM.m,M=n.M,a=(-168+156*k)*Math.PI/180,c=Math.cos
   </div>
 </section>
 
+<!-- The system in a room. Photographs: img/toas/ (d = wide, m = upright; day, eve; number of the place on the arc). Made by room/blender, packed by room/tools/pack.py -->
+<section class="home" id="toas">
+  <div class="home__say">
+    <h2>Süsteem toas</h2>
+    <p>Tõmba pilti külgsuunas ja vaata ringi.</p>
+  </div>
+  <div class="view" id="view" role="slider" tabindex="0" aria-label="Vaate suund toas" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+    <picture><source media="(max-aspect-ratio:1/1)" srcset="img/toas/m-day-008.webp"><img src="img/toas/d-day-010.webp" width="1920" height="1200" loading="lazy" decoding="async" alt="Kuulamistuba: kaks kõlarit statiividel, nende vahel plaadimängija ja võimendi madalal kapil, ees nahast tugitool" draggable="false"></picture>
+    <canvas aria-hidden="true"></canvas>
+  </div>
+  <div class="home__do">
+    <div class="pair" role="group" aria-label="Valgus"><button type="button" data-light="day" aria-pressed="true">Päev</button><button type="button" data-light="eve" aria-pressed="false">Õhtu</button></div>
+  </div>
+</section>
+
+
 <!-- Systems. One long photograph of a table (img/line.webp). When the client sends pictures of the real equipment:
      put each one as its own file instead of the crop below (img/line-1.webp source, line-2.webp amplifier, line-3.webp loudspeakers), nothing else has to change. -->
 <section class="line" id="line" aria-labelledby="line-h">
@@ -100,5 +116,6 @@ function mark(k,r0,r1,h){var n=NUM.m,M=n.M,a=(-168+156*k)*Math.PI/180,c=Math.cos
 <script src="music.js" defer></script>
 <script src="vi7.js" defer></script>
 <script src="room.js" defer></script>
+<script src="toas.js" defer></script>
 </body>
 </html>
