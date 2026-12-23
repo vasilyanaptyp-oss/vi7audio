@@ -154,17 +154,29 @@ h2{font-weight:570;font-size:clamp(34px,min(calc(var(--vw)*4.6),calc(var(--vh)*8
 .rail figure+figure figcaption{left:17%;top:38%}.rail figure+figure+figure figcaption{left:31%;top:18%}
 .line.is-ride .line__pin{position:sticky;top:0}
 .line.is-ride .rail{overflow:visible;width:max-content;will-change:transform}
+.line.is-self{view-timeline:--line block}.line.is-self .rail{animation:walk linear both;animation-timeline:--line;animation-range:contain 0% contain 100%}
+@keyframes walk{to{transform:translate3d(var(--road,0px),0,0)}}
+/* a wide window: the three pictures fill it from edge to edge, the whole line is seen at once */
+@media(min-aspect-ratio:1/1){.line__pin{height:min(46.6vw,max(100vh,480px));min-height:0}.rail{overflow:hidden}.rail figure,.rail figure+figure{--fh:46.7vw;width:33.4vw}.rail figure:first-child figcaption{left:var(--m)}}
 
-.talk{padding:clamp(56px,calc(var(--vh)*12),130px) var(--m) clamp(64px,calc(var(--vh)*13),150px);display:grid;grid-template-columns:5fr 8fr;column-gap:clamp(28px,calc(var(--vw)*5),110px)}
-.talk form{max-width:640px;display:grid;grid-template-columns:1fr 1fr;gap:18px 20px}
-.talk label{display:block;font-size:15px;font-weight:570;grid-column:1/3}
-.talk label:nth-of-type(n+3){grid-column:auto}
-.talk input,.talk textarea{display:block;width:100%;margin-top:6px;border:0;border-bottom:1.5px solid var(--ink);border-radius:0;background:rgb(255 255 255/.30);font:400 18px/1.4 Instrument,IFall,sans-serif;color:var(--ink);padding:12px 12px 11px;resize:vertical}
-.talk input:focus,.talk textarea:focus{outline:2.5px solid var(--ink);outline-offset:0}
-.talk .act{grid-column:1/3;margin-top:8px;flex-wrap:wrap}.talk .fine{grid-column:1/3}
+.talk{padding:clamp(64px,calc(var(--vh)*15),170px) var(--m) clamp(64px,calc(var(--vh)*15),170px);display:grid;grid-template-columns:4fr 8fr;column-gap:clamp(28px,calc(var(--vw)*5),110px)}
+/* the message is a letter with blanks, not a table of boxes */
+.talk form p:not(.fine){font-size:clamp(25px,calc(var(--vw)*2.55),58px);line-height:1.34;letter-spacing:-.034em;text-wrap:pretty}
+.talk form p+p:not(.fine){margin-top:.62em}
+.talk form a[href="#tuba"]{color:inherit;text-decoration:underline;text-decoration-thickness:.045em;text-underline-offset:.16em;text-decoration-color:rgb(23 25 26/.38);white-space:nowrap}
+.talk form b{font-weight:570;color:var(--red);white-space:nowrap}
+.talk label{white-space:nowrap;margin-right:.18em}
+.talk input{font:inherit;letter-spacing:inherit;color:var(--ink);font-weight:570;background:none;border:0;border-bottom:.055em solid var(--ink);border-radius:0;padding:0 .08em;margin:0 0 0 .08em;height:1.34em;min-width:3.4em;max-width:min(100%,14em);appearance:none;-webkit-appearance:none;transition:background-color .15s}
+.talk input::placeholder{color:#5d5f5e;opacity:1;font-weight:400}
+.talk input:hover{background:rgb(255 255 255/.26)}.talk input:focus{outline:0;background:rgb(255 255 255/.5);border-bottom-color:var(--red)}
+.talk .btn{height:clamp(56px,calc(var(--vw)*3.6),84px);font-size:clamp(18px,calc(var(--vw)*1.25),28px)}.talk .fine{font-size:clamp(14px,calc(var(--vw)*.9),18px)}
+@media(min-width:561px){.talk label:not(:nth-of-type(2))::after{content:"."}}
+.talk .act{margin-top:clamp(28px,calc(var(--vw)*2.6),56px);flex-wrap:wrap}.talk .fine{margin-top:16px}
 
-footer{background:var(--ink);color:var(--paper);padding:clamp(40px,calc(var(--vh)*9),100px) var(--m) clamp(32px,calc(var(--vh)*6),70px);display:grid;grid-template-columns:1fr 1fr auto;gap:28px clamp(28px,calc(var(--vw)*5),110px);font-size:16px;line-height:1.55}
-footer .big{grid-column:1/4;font-weight:570;font-size:clamp(38px,calc(var(--vw)*8.4),170px);line-height:1;letter-spacing:-.05em;white-space:nowrap;font-feature-settings:"tnum"}
+footer{overflow:hidden;overflow:clip;background:var(--ink);color:var(--paper);padding:clamp(34px,calc(var(--vh)*7),84px) var(--m) clamp(28px,calc(var(--vh)*5),56px);font-size:clamp(16px,calc(var(--vw)*.95),20px);line-height:1.5}
+/* the number to ring runs from edge to edge */
+footer .who{display:flex;justify-content:space-between;gap:18px 28px;margin-top:clamp(22px,calc(var(--vw)*2.4),52px)}
+footer .big{display:block;font-weight:570;font-size:calc((100vw - 2*var(--m))/6.93);line-height:.86;letter-spacing:-.05em;white-space:nowrap;font-feature-settings:"tnum";margin-left:-.035em}
 footer .lang{align-self:end;opacity:1;text-decoration:underline;text-underline-offset:4px;padding:10px 0}
 footer :focus-visible{outline-color:var(--paper)}
 
@@ -177,11 +189,11 @@ footer :focus-visible{outline-color:var(--paper)}
 .room__set{min-height:0;height:min(92vw,430px);margin:10px -8px 0}
 .room__do{margin-top:14px;max-width:560px}
 .room .btn{width:100%}
-.talk{display:block}.talk form{margin-top:22px}
+.talk{display:block}.talk form{margin-top:26px}
 .talk .btn{flex:1 1 auto}
-footer{grid-template-columns:1fr}footer .big{grid-column:1}
+footer .who{flex-direction:column;align-items:flex-start}
 }
-@media(max-width:480px){.talk form{display:block}.talk label{margin-top:16px}.talk .act{margin-top:22px}.talk .fine{margin-top:14px}}
+@media(max-width:560px){.talk label{display:block;margin:0 0 .3em}.talk input{display:block;width:100%!important;max-width:none;margin:0;height:1.6em}.talk .fine{margin-top:14px}}
 
 @media(max-aspect-ratio:1/1){section,footer{--m:20px}}
 @media(min-width:600px) and (max-aspect-ratio:1/1){section,footer{--m:28px}}

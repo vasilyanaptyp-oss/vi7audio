@@ -1,7 +1,7 @@
 /* below the first screen: the sand that runs off the plate, the room, the table with the systems, the message. Each part moves only while it is seen */
 (function () {
 'use strict';
-var $ = function (s, p) { return (p || document).querySelector(s); }, calm = matchMedia('(prefers-reduced-motion: reduce)').matches, tall = matchMedia('(max-aspect-ratio:1/1)'), T = {"dot": ",", "across": "Laine jookseb piki tuba.", "along": "Laine jookseb risti üle toa.", "room": "{l} × {w} m, kõlar {x} m vasakust ja {y} m tagumisest seinast, koguneb {f} Hz", "hello": "Tere! Kirjutan Vi7 Audio lehelt.", "rim": 15, "back": 24, "grain": 1.0, "img": "img/tray.webp", "sl": [414, 457, 407, 457], "bw": [107.115, 118.14, 105.418, 118.14], "outs": [84.675, 95.7, 82.978, 95.7], "l_room": "Tuba", "l_music": "Mida kuulate?", "l_name": "Nimi", "l_contact": "Telefon või e-post"}, SIN = 0.76604, COS = 0.64279, clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
+var $ = function (s, p) { return (p || document).querySelector(s); }, calm = matchMedia('(prefers-reduced-motion: reduce)').matches, tall = matchMedia('(max-aspect-ratio:1/1)'), T = {"dot": ",", "across": "Laine jookseb piki tuba.", "along": "Laine jookseb risti üle toa.", "room": "Minu tuba on {l} × {w} m, kõlar {x} m vasakust ja {y} m tagumisest seinast. Bass koguneb {f} Hz juures.", "hello": "Tere! Kirjutan Vi7 Audio lehelt.", "rim": 15, "back": 24, "grain": 1.0, "img": "img/tray.webp", "sl": [414, 457, 407, 457], "bw": [107.115, 118.14, 105.418, 118.14], "outs": [84.675, 95.7, 82.978, 95.7], "k_2": "Kuulan", "k_3": "Minu nimi on", "l_contact": "Telefon või e-post"}, SIN = 0.76604, COS = 0.64279, clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
 var fmt = function (v) { return v.toFixed(1).replace('.', T.dot); };
 /* seen(el, on, off): the only switch for all of them */
 function seen(el, on, off, m) { if (!window.IntersectionObserver) { on(); return; } new IntersectionObserver(function (e) { e[e.length - 1].isIntersecting ? on() : off(); }, { rootMargin: m || '0px' }).observe(el); }
@@ -66,12 +66,13 @@ addEventListener('resize', function () { was = ''; if (G) { dirty = true; vis ? 
 /* a finger that only passes over a ruler while the page scrolls leaves it as it was */
 document.querySelectorAll('input[type=range]').forEach(function (i) { var v = null; i.addEventListener('pointerdown', function () { v = i.value; }, true); i.addEventListener('pointercancel', function () { if (v === null) return; var o = v; v = null; setTimeout(function () { i.value = o; i.dispatchEvent(new Event('input', { bubbles: true })); }, 0); }); });
 
-/* ---------------------------------------------------------------- the table: the camera follows the scroll of the page, nothing is captured */
-var line = $('#line'), run2 = $('#rail'), on2 = false;
-function road() { return Math.max(0, run2.getBoundingClientRect().width - innerWidth); }
-function pave() { line.style.height = Math.round(line.firstElementChild.offsetHeight + road() * 1.05) + 'px'; ride(); }
-function ride() { if (!on2) return; var b = line.getBoundingClientRect(), p = clamp(-b.top / Math.max(1, b.height - line.firstElementChild.offsetHeight), 0, 1); run2.style.transform = 'translate3d(' + (-p * road()).toFixed(1) + 'px,0,0)'; }
-if (!calm) { line.classList.add('is-ride'); run2.removeAttribute('tabindex'); pave(); addEventListener('load', pave); seen(line, function () { on2 = true; ride(); }, function () { on2 = false; }, '20% 0px'); addEventListener('scroll', ride, { passive: true }); addEventListener('resize', pave); }
+/* ---------------------------------------------------------------- the table. A wide window shows the whole line at once and nothing moves; an upright one walks along it with the scroll of the page.
+   Where the browser can tie the walk to the scroll by itself (css, view timeline) the script only gives the section its length */
+var line = $('#line'), run2 = $('#rail'), on2 = false, self = !!(window.CSS && CSS.supports && CSS.supports('animation-timeline: view()'));
+function road() { return Math.max(0, run2.scrollWidth - innerWidth); }
+function pave() { var w = !calm && tall.matches; line.classList.toggle('is-ride', w); line.classList.toggle('is-self', w && self); if (w) { run2.removeAttribute('tabindex'); line.style.height = Math.round(line.firstElementChild.offsetHeight + road() * 1.05) + 'px'; line.style.setProperty('--road', -road() + 'px'); ride(); } else { line.style.height = run2.style.transform = ''; if (calm && tall.matches) run2.tabIndex = 0; else run2.removeAttribute('tabindex'); } }
+function ride() { if (!on2 || self || !line.classList.contains('is-ride')) return; var b = line.getBoundingClientRect(), p = clamp(-b.top / Math.max(1, b.height - line.firstElementChild.offsetHeight), 0, 1); run2.style.transform = 'translate3d(' + (-p * road()).toFixed(1) + 'px,0,0)'; }
+pave(); addEventListener('load', pave); addEventListener('resize', pave); if (!calm) { seen(line, function () { on2 = true; ride(); }, function () { on2 = false; }, '20% 0px'); addEventListener('scroll', ride, { passive: true }); }
 seen(line, function () { line.querySelectorAll('img').forEach(function (i) { i.loading = 'eager'; if (i.decode) i.decode().catch(function () {}); }); }, function () {}, '80% 0px');
 
 /* ---------------------------------------------------------------- the sand that runs off the plate while the page is scrolled */
@@ -90,12 +91,14 @@ if (!calm) { addEventListener('load', lie); addEventListener('resize', lie); if 
 
 /* ---------------------------------------------------------------- the message. The page has no server: it writes the text, the visitor sends it.
    MAIL: put the address of the company here and a second button, "by e-mail", appears by itself */
-var MAIL = '', form = $('#kiri form'), roomField = $('#f-room');
-function note() { if (!roomField.dataset.own) roomField.value = T.room.replace('{l}', fmt(L)).replace('{w}', fmt(W)).replace('{x}', fmt(sx * W)).replace('{y}', fmt((1 - sy) * L)).replace('{f}', out.textContent); }
-roomField.addEventListener('input', function () { roomField.dataset.own = roomField.value ? 1 : ''; });
-function text() { var v = function (n) { return form.elements[n].value.trim(); }, o = [T.hello]; if (v('room')) o.push(T.l_room + ': ' + v('room')); if (v('music')) o.push(T.l_music + ' ' + v('music')); if (v('name')) o.push(T.l_name + ': ' + v('name')); if (v('contact')) o.push(T.l_contact + ': ' + v('contact')); return o.join('\n'); }
+var MAIL = '', form = $('#kiri form'), said = '';
+function note() { var x = fmt(sx * W), y = fmt((1 - sy) * L), f = out.textContent; $('#my-room').textContent = fmt(L) + ' × ' + fmt(W) + ' m'; $('#my-x').textContent = x + ' m'; $('#my-y').textContent = y + ' m'; $('#my-hz').textContent = f + ' Hz'; said = T.room.replace('{l}', fmt(L)).replace('{w}', fmt(W)).replace('{x}', x).replace('{y}', y).replace('{f}', f); }
+function text() { var v = function (n) { return form.elements[n].value.trim(); }, o = [T.hello, said]; if (v('music')) o.push(T.k_2 + ' ' + v('music') + '.'); if (v('name')) o.push(T.k_3 + ' ' + v('name') + '.'); if (v('contact')) o.push(T.l_contact + ': ' + v('contact')); return o.join('\n'); }
+/* a blank grows with what is written in it */
+var pen = document.createElement('canvas').getContext('2d'); function grow(i) { var c = getComputedStyle(i); pen.font = c.fontWeight + ' ' + c.fontSize + ' ' + c.fontFamily; i.style.width = Math.ceil(pen.measureText(i.value || i.placeholder).width + parseFloat(c.fontSize) * .5) + 'px'; }
+function blanks() { form.querySelectorAll('input').forEach(grow); } form.addEventListener('input', function (e) { if (e.target.name) grow(e.target); }); blanks(); addEventListener('load', blanks); addEventListener('resize', blanks); if (document.fonts && document.fonts.ready) document.fonts.ready.then(blanks);
 form.addEventListener('submit', function (e) { e.preventDefault(); var a = e.submitter && e.submitter.value === 'mail'; if (a) location.href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent('Vi7 Audio') + '&body=' + encodeURIComponent(text()); else window.open('https://wa.me/37129454104?text=' + encodeURIComponent(text()), '_blank', 'noopener'); });
 if (MAIL) $('#bymail').hidden = false;
-$('#sendroom').addEventListener('click', function () { delete roomField.dataset.own; note(); setTimeout(function () { form.elements.music.focus({ preventScroll: true }); }, calm ? 0 : 700); });
+$('#sendroom').addEventListener('click', function () { note(); setTimeout(function () { form.elements.music.focus({ preventScroll: true }); }, calm ? 0 : 700); });
 lay(); count(); window.vi7room = { get state() { return { L: L, W: W, sx: sx, sy: sy, list: list, run: run, vis: vis, on: S ? S.awake : null }; }, text: text };
 })();
