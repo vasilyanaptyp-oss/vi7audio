@@ -84,7 +84,9 @@ document.querySelectorAll('input[type=range]').forEach(function (i) { var v = nu
     W.forEach(function (w, i) { w.classList.toggle('is-in', v.currentTime >= AT[i]); });
   }
   v.addEventListener('error', function () { if (!v.getAttribute('src')) return; busy = false; if (v.src.indexOf('av1') > 0) { v.src = v.dataset.avc; v.load(); } else still(); });
-  if (calm) line.classList.add('is-still'); seen(line, fetchIt, function () {}, '150% 0px'); seen(line, function () { if (!on) { on = true; requestAnimationFrame(tick); } }, function () { on = false; });
+  if (calm) line.classList.add('is-still'); seen(line, fetchIt, function () {}, '150% 0px');
+  /* it is on its way before the visitor is: right after the first screen, unless the phone saves its data */
+  if (!(navigator.connection && navigator.connection.saveData)) { var ahead = function () { setTimeout(fetchIt, 1200); }; document.readyState === 'complete' ? ahead() : addEventListener('load', ahead); } seen(line, function () { if (!on) { on = true; requestAnimationFrame(tick); } }, function () { on = false; });
   window.vi7line = { get goal() { return goal(); }, get t() { return v.currentTime; }, get off() { return off; } };
 })();
 
