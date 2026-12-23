@@ -66,28 +66,19 @@ addEventListener('resize', function () { was = ''; if (G) { dirty = true; vis ? 
 /* a finger that only passes over a ruler while the page scrolls leaves it as it was */
 document.querySelectorAll('input[type=range]').forEach(function (i) { var v = null; i.addEventListener('pointerdown', function () { v = i.value; }, true); i.addEventListener('pointercancel', function () { if (v === null) return; var o = v; v = null; setTimeout(function () { i.value = o; i.dispatchEvent(new Event('input', { bubbles: true })); }, 0); }); });
 
-/* ---------------------------------------------------------------- the table. A wide window shows the whole line at once and nothing moves; an upright one walks along it with the scroll of the page.
-   Where the browser can tie the walk to the scroll by itself (css, view timeline) the script only gives the section its length */
-var line = $('#line'), run2 = $('#rail'), on2 = false, self = !!(window.CSS && CSS.supports && CSS.supports('animation-timeline: view()'));
-function road() { return Math.max(0, run2.scrollWidth - innerWidth); }
-function pave() { var w = !calm && tall.matches; line.classList.toggle('is-ride', w); line.classList.toggle('is-self', w && self); if (w) { run2.removeAttribute('tabindex'); line.style.height = Math.round(line.firstElementChild.offsetHeight + road() * 1.05) + 'px'; line.style.setProperty('--road', -road() + 'px'); ride(); } else { line.style.height = run2.style.transform = ''; if (calm && tall.matches) run2.tabIndex = 0; else run2.removeAttribute('tabindex'); } }
-function ride() { if (!on2 || self || !line.classList.contains('is-ride')) return; var b = line.getBoundingClientRect(), p = clamp(-b.top / Math.max(1, b.height - line.firstElementChild.offsetHeight), 0, 1); run2.style.transform = 'translate3d(' + (-p * road()).toFixed(1) + 'px,0,0)'; }
-pave(); addEventListener('load', pave); addEventListener('resize', pave); if (!calm) { seen(line, function () { on2 = true; ride(); }, function () { on2 = false; }, '20% 0px'); addEventListener('scroll', ride, { passive: true }); }
-seen(line, function () { line.querySelectorAll('img').forEach(function (i) { i.loading = 'eager'; if (i.decode) i.decode().catch(function () {}); }); }, function () {}, '80% 0px');
-
-/* ---------------------------------------------------------------- the sand that runs off the plate while the page is scrolled */
-var pour = $('#pour'), c2 = pour.getContext('2d'), Q = null, on3 = false, box = null, wait = false;
-function lie() {
-  var m = pour.parentNode.getBoundingClientRect(), l = $('#live').getBoundingClientRect(), t = tray.getBoundingClientRect(), d = Math.min(innerWidth < 760 ? 1.5 : 2, window.devicePixelRatio || 1), y0 = l.top + l.height * .72 - m.top, y1 = t.top - m.top + 6; box = { x: l.left + l.width / 2, r: l.width * .47, h: l.height * .22, y0: y0, H: Math.max(200, y1 - y0), w: m.width, d: d, tx: t.left - m.left, tw: t.width };
-  pour.style.top = y0 + 'px'; pour.style.height = box.H + 'px'; pour.width = Math.round(m.width * d); pour.height = Math.round(box.H * d);
-  if (!Q) { var s = 5, r = function () { s = s * 1664525 + 1013904223 >>> 0; return s / 4294967296; }, n = innerWidth < 760 ? 1500 : 3400; Q = []; for (var i = 0; i < n; i++) { var a = (r() + r() + r()) / 1.5 - 1; Q.push([a, r() * r(), r(), r(), i % 5]); } }
-}
-var INK = ['#f4f0e7', '#d8cdba', '#efe9dc', '#a99c87', '#7f7667'];
-function spill() {
-  wait = false; if (!on3 || !box) return; var p = scrollY / (innerHeight * .92), d = box.d, H = box.H; c2.clearRect(0, 0, pour.width, pour.height); if (p <= .02 || p > 1.25) return;
-  for (var j = 0; j < 5; j++) { c2.fillStyle = INK[j]; for (var i = j; i < Q.length; i += 5) { var q = Q[i], t = (p * 1.35 - .02 - q[1] * .62) / .62; if (t <= 0 || t >= 1) continue; var e = t * t * (1.9 - .9 * t), sx0 = box.x + q[0] * box.r, y = Math.sqrt(Math.max(0, 1 - q[0] * q[0])) * box.h, ex = box.tx + (.5 + .5 * q[0] * .9 + (q[2] - .5) * .1) * box.tw, x = sx0 + (ex - sx0) * t * t + (q[2] - .5) * 16 * t; y += (H - y) * e; var z = (1.1 + q[3] * 1.1) * d; c2.fillRect(x * d, y * d, z, z * (1 + e * .5)); } }
-}
-if (!calm) { addEventListener('load', lie); addEventListener('resize', lie); if (document.readyState === 'complete') lie(); seen(pour.parentNode, function () { on3 = true; }, function () { on3 = false; }); addEventListener('scroll', function () { if (on3 && !wait && scrollY < innerHeight * 1.4) { wait = true; requestAnimationFrame(spill); } }, { passive: true }); }
+/* ---------------------------------------------------------------- the table. A wide window shows the whole line at once. On an upright one the pieces drive in from different sides:
+   a film made with the same camera and light; it starts when the section is on the screen and starts again after the visitor has been away. No film (saving of power, less motion): the last picture */
+(function () {
+  var line = $('#line'), box = $('#enter'), v = $('video', box), W = [].slice.call(line.querySelectorAll('.come li')), AT = [.72, 1.45, 2.35], on = false, got = false, tick = 0;
+  seen(line, function () { line.querySelectorAll('.rail img').forEach(function (i) { if (tall.matches) return; i.loading = 'eager'; if (i.decode) i.decode().catch(function () {}); }); }, function () {}, '80% 0px');
+  function still() { line.classList.add('is-still'); v.removeAttribute('src'); v.poster = v.dataset.still; v.load(); W.forEach(function (w) { w.classList.add('is-in'); }); }
+  function fetchIt() { if (got || !tall.matches) return; got = true; if (calm) { still(); return; } v.src = v.canPlayType('video/mp4; codecs="av01.0.08M.08"') && !/^((?!chrome|android).)*safari/i.test(navigator.userAgent) ? v.dataset.av1 : v.dataset.avc; v.preload = 'auto'; v.load(); }
+  function words() { cancelAnimationFrame(tick); var t = v.currentTime; W.forEach(function (w, i) { if (t >= AT[i]) w.classList.add('is-in'); }); if (on && !v.ended && t < AT[2]) tick = requestAnimationFrame(words); }
+  function start() { if (on || calm || !tall.matches) return; fetchIt(); on = true; if (line.classList.contains('is-still')) return; var p = v.play(); if (p) p.then(words, function (e) { if (e.name === 'NotAllowedError') still(); else on = false; }); }
+  function away() { on = false; if (!got || calm || line.classList.contains('is-still')) return; v.pause(); try { v.currentTime = 0; } catch (e) {} W.forEach(function (w) { w.classList.remove('is-in'); }); }
+  v.addEventListener('error', function () { if (!v.src) return; if (v.src.indexOf('av1') > 0) { v.src = v.dataset.avc; v.load(); if (on) { on = false; start(); } } else still(); });
+  seen(box, fetchIt, function () {}, '120% 0px'); if (window.IntersectionObserver) new IntersectionObserver(function (e) { var q = e[e.length - 1]; if (q.intersectionRatio >= .5) start(); else if (!q.isIntersecting) away(); }, { threshold: [0, .5, .55] }).observe(box); else start();
+})();
 
 /* ---------------------------------------------------------------- the message. The page has no server: it writes the text, the visitor sends it.
    MAIL: put the address of the company here and a second button, "by e-mail", appears by itself */

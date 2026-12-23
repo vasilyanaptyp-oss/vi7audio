@@ -63,7 +63,8 @@ dial.addEventListener('keydown', function (e) { var s = /^Arrow(Right|Up)$/.test
 /* ---------------------------------------------------------------- music: only after a press. First the phrase; a hand on the plate takes over and plays by itself */
 var ac = null, mus = null, song = null, armed = false, ring = 0, next = 0, pluckAt = 0, note = 0, coneOk = false, AC = window.AudioContext || window.webkitAudioContext;
 function near(f) { return Music.SCALE.reduce(function (a, b) { return Math.abs(Math.log(b / f)) < Math.abs(Math.log(a / f)) ? b : a; }); }
-function label(on) { tone.classList.toggle('is-on', on); tone.lastElementChild.textContent = on ? tone.dataset.off : tone.dataset.on; }
+function label(on) { tone.classList.toggle('is-on', on); tone.classList.toggle('is-song', !!(on && song)); tone.lastElementChild.textContent = on ? tone.dataset.off : tone.dataset.on; }
+tone.style.setProperty('--len', (Music.LAST + 1.8) + 's');
 function press() {
   if (song || ring) { hush(true); return; }
   try { ac = ac || new AC(); } catch (e) { return; } ac.resume(); if (mus) mus.stop(); mus = new Music(ac); var t = ac.currentTime + .15; mus.song(t); song = { t: t, i: 0 }; armed = touched = true; tour = null; light(0, 0, 0); note = 0; want = hz; label(true); kick();
