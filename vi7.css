@@ -173,19 +173,25 @@ h2{font-weight:570;font-size:clamp(34px,min(calc(var(--vw)*4.6),calc(var(--vh)*8
 /* a wide window: the three pictures fill it from edge to edge, the whole line is seen at once */
 @media(min-aspect-ratio:1/1){.line__pin{height:min(46.6vw,max(100vh,480px));min-height:0}.rail{overflow:hidden}.rail figure,.rail figure+figure{--fh:46.7vw;width:33.4vw}.rail figure:first-child figcaption{left:var(--m)}}
 
-.talk{padding:clamp(64px,calc(var(--vh)*15),170px) var(--m) clamp(64px,calc(var(--vh)*15),170px);display:grid;grid-template-columns:4fr 8fr;column-gap:clamp(28px,calc(var(--vw)*5),110px)}
-/* the message is a letter with blanks, not a table of boxes */
-.talk form p:not(.fine){font-size:clamp(25px,calc(var(--vw)*2.55),58px);line-height:1.34;letter-spacing:-.034em;text-wrap:pretty}
-.talk form p+p:not(.fine){margin-top:.62em}
-.talk form a[href="#tuba"]{color:inherit;text-decoration:underline;text-decoration-thickness:.045em;text-underline-offset:.16em;text-decoration-color:rgb(23 25 26/.38);white-space:nowrap}
-.talk form b{font-weight:570;color:var(--red);white-space:nowrap}
-.talk label{white-space:nowrap;margin-right:.18em}
-.talk input{font:inherit;letter-spacing:inherit;color:var(--ink);font-weight:570;background:none;border:0;border-bottom:.055em solid var(--ink);border-radius:0;padding:0 .08em;margin:0 0 0 .08em;height:1.34em;min-width:3.4em;max-width:min(100%,14em);appearance:none;-webkit-appearance:none;transition:background-color .15s}
-.talk input::placeholder{color:#5d5f5e;opacity:1;font-weight:400}
-.talk input:hover{background:rgb(255 255 255/.26)}.talk input:focus{outline:0;background:rgb(255 255 255/.5);border-bottom-color:var(--red)}
-.talk .btn{height:clamp(56px,calc(var(--vw)*3.6),84px);font-size:clamp(18px,calc(var(--vw)*1.25),28px)}.talk .fine{font-size:clamp(14px,calc(var(--vw)*.9),18px)}
-@media(min-width:561px){.talk label:not(:nth-of-type(2))::after{content:"."}}
-.talk .act{margin-top:clamp(28px,calc(var(--vw)*2.6),56px);flex-wrap:wrap}.talk .fine{margin-top:16px}
+/* the end: the evening in the same room, the message is ready, one tap sends it */
+.end{position:relative;background:var(--ink);color:var(--paper);overflow:hidden;overflow:clip}
+.end__p img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:100% 50%;display:block}
+.end__p::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgb(23 25 26/.6),rgb(23 25 26/.2) 42%,rgb(23 25 26/0) 60%),linear-gradient(rgb(23 25 26/0) 80%,var(--ink))}
+.end__c{position:relative;z-index:1;min-height:min(100vh,56.25vw);padding:clamp(56px,calc(var(--vh)*11),130px) var(--m) clamp(56px,calc(var(--vh)*10),120px);display:flex;flex-direction:column;justify-content:space-between;gap:clamp(40px,calc(var(--vh)*9),110px)}
+.end h2{max-width:6.4em}
+.end form{width:min(100%,clamp(380px,calc(var(--vw)*33),640px))}
+/* a message as it will stand in the chat */
+.msg{background:var(--paper);color:var(--ink);border-radius:22px 22px 22px 6px;padding:.86em 1.05em .92em;font-size:clamp(19px,calc(var(--vw)*1.3),27px);line-height:1.4;letter-spacing:-.018em}
+.msg a{color:inherit;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:.2em;text-decoration-color:rgb(23 25 26/.35);white-space:nowrap}.msg b{font-weight:570;color:var(--red);white-space:nowrap}
+.end fieldset{border:0;margin:clamp(22px,calc(var(--vh)*3.4),36px) 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}.end legend{padding:0;margin-bottom:12px;font-weight:570;font-size:clamp(17px,calc(var(--vw)*1.05),22px);letter-spacing:-.015em}
+.end fieldset input{position:absolute;opacity:0;width:1px;height:1px}
+.end fieldset span{display:flex;align-items:center;height:46px;padding:0 17px;border:1.5px solid rgb(241 241 237/.42);border-radius:23px;font-size:clamp(17px,calc(var(--vw)*1),20px);letter-spacing:-.01em;cursor:pointer;transition:background-color .15s,color .15s,border-color .15s;-webkit-tap-highlight-color:transparent}
+.end fieldset input:checked+span{background:var(--paper);border-color:var(--paper);color:var(--ink);font-weight:570}.end fieldset input:focus-visible+span{outline:2.5px solid var(--paper);outline-offset:3px}
+@media(hover:hover){.end fieldset span:hover{border-color:var(--paper)}}
+.end .act{margin-top:clamp(22px,calc(var(--vh)*3.4),36px)}
+.end .btn{flex:1;height:clamp(64px,calc(var(--vw)*3.9),84px);border-color:var(--paper);font-size:clamp(20px,calc(var(--vw)*1.3),27px);border-radius:6px}.end .send{background:var(--paper);color:var(--ink)}.end .send svg{stroke:none}
+.end .send:hover{background:#fff}.end :focus-visible{outline-color:var(--paper)}
+.end .fine{margin-top:14px;font-size:clamp(14px,calc(var(--vw)*.85),17px);opacity:.72}
 
 footer{overflow:hidden;overflow:clip;background:var(--ink);color:var(--paper);padding:clamp(34px,calc(var(--vh)*7),84px) var(--m) clamp(28px,calc(var(--vh)*5),56px);font-size:clamp(16px,calc(var(--vw)*.95),20px);line-height:1.5}
 /* the number to ring runs from edge to edge */
@@ -202,6 +208,14 @@ footer :focus-visible{outline-color:var(--paper)}
 html:not(.js) .come li{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.come li{transform:none!important;transition:none!important}}
 
+@media(max-aspect-ratio:1/1){
+.js .line:not(.is-still){height:320vh;height:320svh}.js .line:not(.is-still) .line__pin{position:sticky;top:0}
+.end__p img{position:relative;inset:auto;height:auto;aspect-ratio:1080/1620;object-position:50% 50%}.end__p{display:block;position:relative}
+.end__p::after{background:linear-gradient(rgb(23 25 26/.2),rgb(23 25 26/0) 30%),linear-gradient(rgb(23 25 26/0) 78%,rgb(23 25 26/.8) 93%,var(--ink) 100%)}
+.end__c{min-height:0;display:block;padding:0 var(--m) 26px;margin-top:-17vw}
+.end h2{position:absolute;left:var(--m);top:calc(-133vw + clamp(26px,calc(var(--vh)*5),64px));font-size:clamp(46px,calc(var(--vw)*14.4),110px);line-height:.96;letter-spacing:-.05em}
+.end form{width:auto}.end .act{display:flex}}
+
 /* the room as a photograph, where there is no script or no webgl */
 .room__still{display:none;width:100%;height:auto}
 .plain .room__still,.is-flat .room__still{display:block}.plain .tray,.is-flat .tray{display:none}
@@ -211,11 +225,8 @@ html:not(.js) .come li{opacity:1;transform:none}}
 .room__set{min-height:0;height:min(92vw,430px);margin:10px -8px 0}
 .room__do{margin-top:14px;max-width:560px}
 .room .btn{width:100%}
-.talk{display:block}.talk form{margin-top:26px}
-.talk .btn{flex:1 1 auto}
-footer .who{flex-direction:column;align-items:flex-start}
+footer .who{flex-direction:column;align-items:flex-start;gap:10px;font-size:15px;opacity:.82}footer{padding-top:30px}footer br{display:none}
 }
-@media(max-width:560px){.talk label{display:block;margin:0 0 .3em}.talk input{display:block;width:100%!important;max-width:none;margin:0;height:1.6em}.talk .fine{margin-top:14px}}
 
 @media(max-aspect-ratio:1/1){section,footer{--m:20px}}
 @media(min-width:600px) and (max-aspect-ratio:1/1){section,footer{--m:28px}}
@@ -238,7 +249,7 @@ footer .who{flex-direction:column;align-items:flex-start}
 .home__b{font-size:clamp(16px,calc(var(--vw)*1.15),22px);line-height:1.35;opacity:0;transition:opacity .3s;margin-left:6px}
 .home__b.is-in{opacity:1}.home__b b{color:var(--red);font-weight:570;font-size:1.6em;letter-spacing:-.04em;margin-right:.12em;font-feature-settings:"tnum"}
 @media(max-width:860px){
-.home{padding-bottom:60px}
+.home{padding-bottom:34px}
 .view{height:min(125vw,calc(var(--vh)*92));margin-top:16px}
 .home__do .pair{flex:1 1 0}.home__do .pair button{flex:1 1 50%;padding:0 .4em}.home__do>button{flex:1 1 0;padding:0 .6em;white-space:nowrap}
 .home__b{flex:1 0 100%;margin:4px 0 0;min-height:2.7em}

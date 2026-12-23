@@ -11,7 +11,7 @@
 <link rel="preload" as="font" type="font/woff2" href="../fonts/is-570.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="../fonts/is-400.woff2" crossorigin>
 <link rel="stylesheet" href="../vi7.css">
-<noscript><style>.dial,#tone,.tray,.bass,.home__do,.home__say p,.more,.rule,#sendroom,.talk form p,.talk [value=wa]{display:none}.still,.room__still{display:block}</style></noscript>
+<noscript><style>.dial,#tone,.tray,.bass,.home__do,.home__say p,.more,.rule,#sendroom,.end form{display:none}.still,.room__still{display:block}</style></noscript>
 <script>document.documentElement.className='js'</script>
 </head>
 <body>
@@ -91,22 +91,25 @@ function mark(k,r0,r1,h){var n=NUM.m,M=n.M,a=(-168+156*k)*Math.PI/180,c=Math.cos
   </div>
 </section>
 
-<section class="talk" id="kiri">
-  <h2>Let us talk about your room</h2>
-  <form novalidate>
-    <p class="mine">Hello! My room is <a href="#tuba" id="my-room">5.2 × 4.0 m</a>, the loudspeaker <a href="#tuba" id="my-x">0.6 m</a> from the left and <a href="#tuba" id="my-y">0.6 m</a> from the back wall. Bass builds up at <b id="my-hz">33 Hz</b>.</p>
-    <p><label>I listen to <input name="music" type="text" autocomplete="off" placeholder="jazz, say" aria-label="What do you listen to?"></label> <label>My name is <input name="name" type="text" autocomplete="name" placeholder="name" aria-label="Name"></label> <label>and you can reach me at <input name="contact" type="text" autocomplete="tel" placeholder="phone or e-mail" aria-label="Phone or e-mail"></label></p>
-    <div class="act"><button class="btn btn--main" type="submit" value="wa"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path fill="#25D366" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>Send by WhatsApp</button><button class="btn" id="bymail" type="submit" value="mail" hidden>Send by e-mail</button><a class="btn" href="tel:+37129454104">Call</a></div>
-    <p class="fine">The message opens in WhatsApp ready to go; you send it yourself.</p>
-  </form>
+<section class="end" id="kiri">
+  <picture class="end__p"><source media="(max-aspect-ratio:1/1)" srcset="../img/end-m.webp" width="1080" height="1620"><img src="../img/end-d.webp" width="2400" height="1350" loading="lazy" decoding="async" alt="A listening room in the evening: a turntable, a loudspeaker and a warm lamp"></picture>
+  <div class="end__c">
+    <h2>Let us talk about your room</h2>
+    <form novalidate>
+      <div class="msg"><p>My room is <a href="#tuba" id="my-room">5.2 × 4.0 m</a>, the loudspeaker <a href="#tuba" id="my-x">0.6 m</a> from the left and <a href="#tuba" id="my-y">0.6 m</a> from the back wall. Bass builds up at <b id="my-hz">33 Hz</b>.</p><p id="my-music" hidden></p></div>
+      <fieldset><legend>What do you listen to?</legend><label><input type="checkbox" value="jazz"><span>Jazz</span></label><label><input type="checkbox" value="classical"><span>Classical</span></label><label><input type="checkbox" value="rock"><span>Rock</span></label><label><input type="checkbox" value="blues"><span>Blues</span></label><label><input type="checkbox" value="electronic"><span>Electronic</span></label></fieldset>
+      <div class="act"><button class="btn send" type="submit" value="wa"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="#12a150" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>Send by WhatsApp</button><button class="btn" id="bymail" type="submit" value="mail" hidden>Send by e-mail</button></div>
+      <p class="fine">The message opens in WhatsApp. You can change it before you send it.</p>
+    </form>
+  </div>
 </section>
 </main>
 <footer>
   <a class="big" href="tel:+37129454104">+371 2945 4104</a>
   <div class="who">
   <p>Vi7 Audio OÜ</p>
-  <p>Registry code 16998986<br>KMKR EE102758807</p>
-  <p>Registered address<br>Vesivärava tn 50-301, 10152 Tallinn</p>
+  <p>Registry code 16998986 <br>KMKR EE102758807</p>
+  <p>Registered address <br>Vesivärava tn 50-301, 10152 Tallinn</p>
   <a class="lang" href="../" lang="et" hreflang="et">Eesti keeles</a>
   </div>
 </footer>

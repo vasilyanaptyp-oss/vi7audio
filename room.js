@@ -1,7 +1,7 @@
 /* below the first screen: the sand that runs off the plate, the room, the table with the systems, the message. Each part moves only while it is seen */
 (function () {
 'use strict';
-var $ = function (s, p) { return (p || document).querySelector(s); }, calm = matchMedia('(prefers-reduced-motion: reduce)').matches, tall = matchMedia('(max-aspect-ratio:1/1)'), T = {"dot": ",", "across": "Laine jookseb piki tuba.", "along": "Laine jookseb risti üle toa.", "room": "Minu tuba on {l} × {w} m, kõlar {x} m vasakust ja {y} m tagumisest seinast. Bass koguneb {f} Hz juures.", "hello": "Tere! Kirjutan Vi7 Audio lehelt.", "rim": 15, "back": 24, "grain": 1.0, "img": "img/tray.webp", "sl": [414, 457, 407, 457], "bw": [107.115, 118.14, 105.418, 118.14], "outs": [84.675, 95.7, 82.978, 95.7], "k_2": "Kuulan", "k_3": "Minu nimi on", "l_contact": "Telefon või e-post"}, SIN = 0.76604, COS = 0.64279, clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
+var $ = function (s, p) { return (p || document).querySelector(s); }, calm = matchMedia('(prefers-reduced-motion: reduce)').matches, tall = matchMedia('(max-aspect-ratio:1/1)'), T = {"dot": ",", "across": "Laine jookseb piki tuba.", "along": "Laine jookseb risti üle toa.", "room": "Minu tuba on {l} × {w} m, kõlar {x} m vasakust ja {y} m tagumisest seinast. Bass koguneb {f} Hz juures.", "hello": "Tere! Kirjutan Vi7 Audio lehelt.", "und": " ja ", "rim": 15, "back": 24, "grain": 1.0, "img": "img/tray.webp", "sl": [414, 457, 407, 457], "bw": [107.115, 118.14, 105.418, 118.14], "outs": [84.675, 95.7, 82.978, 95.7], "k_2": "Kuulan"}, SIN = 0.76604, COS = 0.64279, clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
 var fmt = function (v) { return v.toFixed(1).replace('.', T.dot); };
 /* seen(el, on, off): the only switch for all of them */
 function seen(el, on, off, m) { if (!window.IntersectionObserver) { on(); return; } new IntersectionObserver(function (e) { e[e.length - 1].isIntersecting ? on() : off(); }, { rootMargin: m || '0px' }).observe(el); }
@@ -66,30 +66,39 @@ addEventListener('resize', function () { was = ''; if (G) { dirty = true; vis ? 
 /* a finger that only passes over a ruler while the page scrolls leaves it as it was */
 document.querySelectorAll('input[type=range]').forEach(function (i) { var v = null; i.addEventListener('pointerdown', function () { v = i.value; }, true); i.addEventListener('pointercancel', function () { if (v === null) return; var o = v; v = null; setTimeout(function () { i.value = o; i.dispatchEvent(new Event('input', { bubbles: true })); }, 0); }); });
 
-/* ---------------------------------------------------------------- the table. A wide window shows the whole line at once. On an upright one the pieces drive in from different sides:
-   a film made with the same camera and light; it starts when the section is on the screen and starts again after the visitor has been away. No film (saving of power, less motion): the last picture */
+/* ---------------------------------------------------------------- the table. A wide window shows the whole line at once. On an upright one the screen stays where it is while the pieces
+   drive in from different sides: the finger moves the film, forwards it runs by itself at the speed of the hand, backwards it is stepped. The page goes on when the system is complete.
+   No film (saving of power, less motion): the last picture and no stop */
 (function () {
-  var line = $('#line'), box = $('#enter'), v = $('video', box), W = [].slice.call(line.querySelectorAll('.come li')), AT = [.72, 1.45, 2.35], on = false, got = false, tick = 0;
-  seen(line, function () { line.querySelectorAll('.rail img').forEach(function (i) { if (tall.matches) return; i.loading = 'eager'; if (i.decode) i.decode().catch(function () {}); }); }, function () {}, '80% 0px');
-  function still() { line.classList.add('is-still'); v.removeAttribute('src'); v.poster = v.dataset.still; v.load(); W.forEach(function (w) { w.classList.add('is-in'); }); }
-  function fetchIt() { if (got || !tall.matches) return; got = true; if (calm) { still(); return; } v.src = v.canPlayType('video/mp4; codecs="av01.0.08M.08"') && !/^((?!chrome|android).)*safari/i.test(navigator.userAgent) ? v.dataset.av1 : v.dataset.avc; v.preload = 'auto'; v.load(); }
-  function words() { cancelAnimationFrame(tick); var t = v.currentTime; W.forEach(function (w, i) { if (t >= AT[i]) w.classList.add('is-in'); }); if (on && !v.ended && t < AT[2]) tick = requestAnimationFrame(words); }
-  function start() { if (on || calm || !tall.matches) return; fetchIt(); on = true; if (line.classList.contains('is-still')) return; var p = v.play(); if (p) p.then(words, function (e) { if (e.name === 'NotAllowedError') still(); else on = false; }); }
-  function away() { on = false; if (!got || calm || line.classList.contains('is-still')) return; v.pause(); try { v.currentTime = 0; } catch (e) {} W.forEach(function (w) { w.classList.remove('is-in'); }); }
-  v.addEventListener('error', function () { if (!v.src) return; if (v.src.indexOf('av1') > 0) { v.src = v.dataset.avc; v.load(); if (on) { on = false; start(); } } else still(); });
-  seen(box, fetchIt, function () {}, '120% 0px'); if (window.IntersectionObserver) new IntersectionObserver(function (e) { var q = e[e.length - 1]; if (q.intersectionRatio >= .5) start(); else if (!q.isIntersecting) away(); }, { threshold: [0, .5, .55] }).observe(box); else start();
+  var line = $('#line'), pin = line.firstElementChild, v = $('video', line), W = [].slice.call(line.querySelectorAll('.come li')), AT = [.62, 1.30, 2.30], on = false, got = false, off = false, busy = false, seek = 0;
+  seen(line, function () { if (!tall.matches) line.querySelectorAll('.rail img').forEach(function (i) { i.loading = 'eager'; if (i.decode) i.decode().catch(function () {}); }); }, function () {}, '80% 0px');
+  function still() { off = true; line.classList.add('is-still'); v.removeAttribute('src'); v.poster = v.dataset.still; v.load(); W.forEach(function (w) { w.classList.add('is-in'); }); }
+  function fetchIt() { if (got || !tall.matches) return; got = true; if (calm) { still(); return; } v.src = v.canPlayType('video/mp4; codecs="av01.0.12M.08"') && !/^((?!chrome|android).)*safari/i.test(navigator.userAgent) ? v.dataset.av1 : v.dataset.avc; v.preload = 'auto'; v.load(); }
+  /* where the film has to be: it starts when the section is half up the screen and is complete a little before the screen lets go */
+  function goal() { var b = line.getBoundingClientRect(), h = pin.offsetHeight, a = h * .55, z = (b.height - h) * .86; return clamp((a - b.top) / (a + z), 0, 1) * (v.duration || 0); }
+  function run() { if (busy || off || !tall.matches) return; busy = true; var p = v.play(); if (p) p.catch(function (e) { busy = false; if (e.name === 'NotAllowedError') still(); }); }
+  function rest() { if (busy) { busy = false; v.pause(); } }
+  function tick(t) {
+    if (!on) { rest(); return; } requestAnimationFrame(tick); if (off || !v.duration || v.readyState < 2) return;
+    var d = goal() - v.currentTime; if (d > .035) { v.playbackRate = clamp(d * 3, .3, 4); run(); } else { rest(); if (d < -.05 && !v.seeking && t - seek > 40) { seek = t; v.currentTime = Math.max(0, v.currentTime + d * .5); } }
+    W.forEach(function (w, i) { w.classList.toggle('is-in', v.currentTime >= AT[i]); });
+  }
+  v.addEventListener('error', function () { if (!v.getAttribute('src')) return; busy = false; if (v.src.indexOf('av1') > 0) { v.src = v.dataset.avc; v.load(); } else still(); });
+  if (calm) line.classList.add('is-still'); seen(line, fetchIt, function () {}, '150% 0px'); seen(line, function () { if (!on) { on = true; requestAnimationFrame(tick); } }, function () { on = false; });
+  window.vi7line = { get goal() { return goal(); }, get t() { return v.currentTime; }, get off() { return off; } };
 })();
 
 /* ---------------------------------------------------------------- the message. The page has no server: it writes the text, the visitor sends it.
    MAIL: put the address of the company here and a second button, "by e-mail", appears by itself */
 var MAIL = '', form = $('#kiri form'), said = '';
 function note() { var x = fmt(sx * W), y = fmt((1 - sy) * L), f = out.textContent; $('#my-room').textContent = fmt(L) + ' × ' + fmt(W) + ' m'; $('#my-x').textContent = x + ' m'; $('#my-y').textContent = y + ' m'; $('#my-hz').textContent = f + ' Hz'; said = T.room.replace('{l}', fmt(L)).replace('{w}', fmt(W)).replace('{x}', x).replace('{y}', y).replace('{f}', f); }
-function text() { var v = function (n) { return form.elements[n].value.trim(); }, o = [T.hello, said]; if (v('music')) o.push(T.k_2 + ' ' + v('music') + '.'); if (v('name')) o.push(T.k_3 + ' ' + v('name') + '.'); if (v('contact')) o.push(T.l_contact + ': ' + v('contact')); return o.join('\n'); }
-/* a blank grows with what is written in it */
-var pen = document.createElement('canvas').getContext('2d'); function grow(i) { var c = getComputedStyle(i); pen.font = c.fontWeight + ' ' + c.fontSize + ' ' + c.fontFamily; i.style.width = Math.ceil(pen.measureText(i.value || i.placeholder).width + parseFloat(c.fontSize) * .5) + 'px'; }
-function blanks() { form.querySelectorAll('input').forEach(grow); } form.addEventListener('input', function (e) { if (e.target.name) grow(e.target); }); blanks(); addEventListener('load', blanks); addEventListener('resize', blanks); if (document.fonts && document.fonts.ready) document.fonts.ready.then(blanks);
+/* what the visitor listens to: a tap adds it to the message */
+var tunes = [].slice.call(form.querySelectorAll('input[type=checkbox]')), mine = $('#my-music');
+function taste() { var l = tunes.filter(function (i) { return i.checked; }).map(function (i) { return i.value; }); return l.length ? T.k_2 + ' ' + (l.length > 1 ? l.slice(0, -1).join(', ') + T.und : '') + l[l.length - 1] + '.' : ''; }
+form.addEventListener('change', function () { mine.textContent = taste(); mine.hidden = !mine.textContent; });
+function text() { return [T.hello, said, taste()].filter(Boolean).join('\n'); }
 form.addEventListener('submit', function (e) { e.preventDefault(); var a = e.submitter && e.submitter.value === 'mail'; if (a) location.href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent('Vi7 Audio') + '&body=' + encodeURIComponent(text()); else window.open('https://wa.me/37129454104?text=' + encodeURIComponent(text()), '_blank', 'noopener'); });
 if (MAIL) $('#bymail').hidden = false;
-$('#sendroom').addEventListener('click', function () { note(); setTimeout(function () { form.elements.music.focus({ preventScroll: true }); }, calm ? 0 : 700); });
+$('#sendroom').addEventListener('click', note);
 lay(); count(); window.vi7room = { get state() { return { L: L, W: W, sx: sx, sy: sy, list: list, run: run, vis: vis, on: S ? S.awake : null }; }, text: text };
 })();
